@@ -4,7 +4,7 @@ from kafka import KafkaConsumer, KafkaProducer
 import subprocess
 
 # Configuration
-KAFKA_BROKER = os.environ.get('KAFKA_BROKER', 'kafka:9092')
+KAFKA_BROKER = os.environ.get('KAFKA_BROKER', 'localhost:29092')
 REDIS_HOST = os.environ.get('REDIS_HOST', 'redis')
 REDIS_PORT = int(os.environ.get('REDIS_PORT', 6379))
 STORAGE_PATH = '/app/storage'
