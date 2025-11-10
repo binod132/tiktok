@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  scraper:
+    build: ./scraper
+    volumes:
+      - ./storage:/app/storage
+  uploader:
+    build: ./uploader
+    volumes:
+      - ./storage:/app/storage
+  api_gateway:
+    build: ./api_gateway
+    ports:
+      - "5000:5000"
+  admin_dashboard:
+    build: ./admin_dashboard
+    ports:
+      - "8080:80"
+  redis:
+    image: "redis:alpine"
+  kafka:
+    image: "bitnami/kafka:latest"
+    ports:
+      - "9092:9092"
+    environment:
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper:2181
+      - ALLOW_PLAINTEXT_LISTENER=yes
+  zookeeper:
+    image: "bitnami/zookeeper:latest"
+    ports:
+      - "2181:2181"
