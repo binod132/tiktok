@@ -1,0 +1,4 @@
+tiktok-scraper
+redis
+kafka-python
+requests

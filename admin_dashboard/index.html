@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Scraper Admin</title>
+</head>
+<body>
+    <h1>TikTok Scraper Admin</h1>
+
+    <h2>Scrape User</h2>
+    <form id="scrape-form">
+        <label for="username">TikTok Usernames (comma-separated):</label>
+        <textarea id="username" name="username" required></textarea>
+        <button type="submit">Scrape</button>
+    </form>
+    <p id="scrape-status"></p>
+
+    <h2>Set Session ID</h2>
+    <form id="session-form">
+        <label for="session-username">TikTok Username:</label>
+        <input type="text" id="session-username" name="username" required>
+        <br>
+        <label for="session-id">Session ID:</label>
+        <input type="text" id="session-id" name="session_id" required>
+        <button type="submit">Set Session ID</button>
+    </form>
+    <p id="session-status"></p>
+
+    <h2>Uploader Accounts</h2>
+    <form id="uploader-form">
+        <label for="uploader-username">TikTok Username:</label>
+        <input type="text" id="uploader-username" name="username" required>
+        <button type="submit">Add Uploader Account</button>
+    </form>
+    <p id="uploader-status"></p>
+    <ul id="uploader-list"></ul>
+
+    <h2>Scraping Status</h2>
+    <div id="status-container">
+        <!-- Status will be displayed here -->
+    </div>
+
+    <script>
+        document.getElementById('scrape-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const usernames = document.getElementById('username').value;
+            const statusElement = document.getElementById('scrape-status');
+
+            try {
+                const response = await fetch('/api/scrape?usernames=' + usernames, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                statusElement.textContent = data.message;
+            } catch (error) {
+                statusElement.textContent = 'Error: ' + error.message;
+            }
+        });
+
+        document.getElementById('session-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const username = document.getElementById('session-username').value;
+            const sessionId = document.getElementById('session-id').value;
+            const statusElement = document.getElementById('session-status');
+
+            try {
+                const response = await fetch(`/api/session?username=${username}&session_id=${sessionId}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                statusElement.textContent = data.message;
+            } catch (error) {
+                statusElement.textContent = 'Error: ' + error.message;
+            }
+        });
+
+        async function getUploaderAccounts() {
+            const uploaderList = document.getElementById('uploader-list');
+            uploaderList.innerHTML = '';
+            try {
+                const response = await fetch('/api/uploaders');
+                const data = await response.json();
+                data.accounts.forEach(account => {
+                    const li = document.createElement('li');
+                    li.textContent = account;
+                    uploaderList.appendChild(li);
+                });
+            } catch (error) {
+                console.error('Error fetching uploader accounts:', error);
+            }
+        }
+
+        document.getElementById('uploader-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const username = document.getElementById('uploader-username').value;
+            const statusElement = document.getElementById('uploader-status');
+
+            try {
+                const response = await fetch(`/api/uploader?username=${username}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                statusElement.textContent = data.message;
+                getUploaderAccounts();
+            } catch (error) {
+                statusElement.textContent = 'Error: ' + error.message;
+            }
+        });
+
+        getUploaderAccounts();
+    </script>
+</body>
+</html>
